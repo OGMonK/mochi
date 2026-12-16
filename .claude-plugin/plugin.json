@@ -1,0 +1,9 @@
+{
+  "name": "cute-themes",
+  "version": "0.4.0",
+  "description": "Cute looks for the Claude desktop app, switched with /tema (Pastel Cloud, Pixel Retro), plus Mochi, a mascot pane with stats tied to your usage limits and work.",
+  "author": { "name": "OGMonK" },
+  "license": "MIT",
+  "repository": "https://github.com/OGMonK/mochi",
+  "types": "./types/index.d.ts"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "mochi",
+  "owner": { "name": "OGMonK" },
+  "plugins": [{ "name": "cute-themes", "source": "./" }]
+}
