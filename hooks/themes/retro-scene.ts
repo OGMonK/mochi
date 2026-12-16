@@ -2,8 +2,11 @@
 // scaled up with crisp edges. A banded sky, twinkling stars, a striped
 // pixel sun, two rows of stepped mountains, a scrolling grid floor,
 // drifting pixel clouds and CRT scanlines over it all.
-// Movement uses steps() so it moves like an old game, and stays slow:
-// nothing swings faster than once a second.
+// Movement uses steps() so it moves like an old game, and stays slow.
+// To stay light, every change lands on a shared one-second beat: the
+// twinkling stars move as two groups, not one by one, and the clouds step
+// every two seconds, so the window repaints about once a second rather than
+// many times a second.
 
 const W = 320
 const H = 200
@@ -20,16 +23,19 @@ const rand = () => {
   seed = (seed * 9301 + 49297) % 233280
   return seed / 233280
 }
+// Steady stars, plus two twinkling groups that take turns, so only two
+// things animate.
 const stars: string[] = []
+const twinkleA: string[] = []
+const twinkleB: string[] = []
 for (let i = 0; i < 46; i++) {
   const x = Math.floor(rand() * W)
   const y = Math.floor(rand() * (HORIZON - 40))
   const big = rand() > 0.85
   const tw = rand() > 0.6
-  const delay = (-rand() * 3).toFixed(1)
-  const cls = tw ? ' class="tw"' : ''
-  const style = tw ? ` style="animation-delay:${delay}s"` : ''
-  stars.push(`<rect${cls}${style} x="${x}" y="${y}" width="${big ? 2 : 1}" height="${big ? 2 : 1}" fill="${big ? '#ffd23f' : '#f2f0e6'}"/>`)
+  const group = rand() > 0.5 ? twinkleA : twinkleB
+  const star = `<rect x="${x}" y="${y}" width="${big ? 2 : 1}" height="${big ? 2 : 1}" fill="${big ? '#ffd23f' : '#f2f0e6'}"/>`
+  ;(tw ? group : stars).push(star)
 }
 
 // A striped pixel sun, cut from rows of rects.
@@ -70,22 +76,26 @@ for (let y = HORIZON + 4; y < H + 8; y += 8) {
 
 // Pixel clouds: a few stacked rects each.
 const cloud = (x: number, y: number, s: number, dur: number, delay: number) =>
-  `<g transform="translate(${x} ${y})"><g class="drift" style="animation-duration:${dur}s;animation-delay:${delay}s">` +
+  `<g transform="translate(${x} ${y})"><g class="drift d${dur}" style="animation-duration:${dur}s;animation-delay:${delay}s">` +
   `<rect x="${4 * s}" y="0" width="${10 * s}" height="${2 * s}"/>` +
   `<rect x="${2 * s}" y="${2 * s}" width="${16 * s}" height="${2 * s}"/>` +
   `<rect x="0" y="${4 * s}" width="${22 * s}" height="${2 * s}"/>` +
   `</g></g>`
 
-const clouds = [cloud(30, 30, 2, 80, 0), cloud(150, 54, 1, 60, -20), cloud(260, 20, 1, 70, -45)].join('')
+// Each cloud takes one step every two seconds (duration / steps = 2), on the beat.
+const clouds = [cloud(30, 30, 2, 80, 0), cloud(150, 54, 1, 60, -20), cloud(260, 20, 1, 70, -46)].join('')
 
 const STYLE = `
-.tw { animation: twinkle 2.6s steps(2, jump-none) infinite; }
+.tw { animation: twinkle 4s steps(1) infinite; }
+.twb { animation-delay: -2s; }
 .drift { animation-name: drift; animation-timing-function: steps(30); animation-iteration-count: infinite; animation-direction: alternate; }
+.drift.d80 { animation-timing-function: steps(40); }
+.drift.d70 { animation-timing-function: steps(35); }
 .clouds rect { fill: #6b4fa8; opacity: 0.55; }
 .floor line { stroke: #b46cff; stroke-width: 1; opacity: 0.55; }
 .floor rect { fill: #b46cff; opacity: 0.45; }
 .scroll { animation: scroll 4s steps(4) infinite; }
-@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes twinkle { 0% { opacity: 1; } 50% { opacity: 0.25; } 100% { opacity: 0.25; } }
 @keyframes drift { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
 @keyframes scroll { from { transform: translateY(0px); } to { transform: translateY(8px); } }
 `
@@ -100,6 +110,8 @@ export const SCENE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 
 ${sky}
 <!-- stars -->
 ${stars.join('')}
+<g class="tw">${twinkleA.join('')}</g>
+<g class="tw twb">${twinkleB.join('')}</g>
 <!-- sun -->
 ${sunRows.join('')}
 <!-- clouds -->

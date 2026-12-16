@@ -68,6 +68,7 @@ Usage limits are only reported on a Claude subscription, after Claude's first re
 |---|---|---|---|
 | `defaultTheme` | `pastel`, `retro`, `off` | `pastel` | The look every session starts with until `/tema` picks another |
 | `showMascot` | `true`, `false` | `true` | Whether Mochi opens by itself; `/maskot` still shows or hides it |
+| `motion` | `on`, `off` | `on` | `on`: gentle movement on a slow beat. `off`: the same pictures, still, for the lightest load |
 
 Set them when installing:
 
@@ -76,6 +77,12 @@ claude plugin install cute-themes@mochi --config defaultTheme=retro --config sho
 ```
 
 or later in `/config`.
+
+## Light on your computer
+
+The backdrops and Mochi move in small steps on a shared slow beat (Pixel Retro about once a second, Pastel Cloud twice a second, Mochi 8 times a second) instead of every frame, so the window redraws far less often. Moving things are grouped, so only a handful animate. Set `motion` to `off` for still pictures.
+
+The mod runs no timers of its own; its hooks wake only on Claude Code events, and only the session on screen is drawn.
 
 ## Developing
 

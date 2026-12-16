@@ -2,6 +2,10 @@
 // sparkles and a few tiny floating hearts. Pure vector, built once.
 // Each moving part has a resting place in plain markup, so it still looks
 // finished when the person asked for reduced motion.
+// To stay light, everything moves in small steps on a shared half-second
+// beat (BEAT): the drift is so slow that 2 steps a second look nearly as smooth as
+// 60, and the window repaints twice a second rather than every frame.
+// Sparkles and hearts move as a few groups, not one by one.
 
 const CLOUD = 'M10 80 A30 30 0 0 1 40 45 A42 42 0 0 1 115 35 A30 30 0 0 1 165 60 A20 20 0 0 1 172 80 Z'
 const SPARKLE = 'M0 -10 Q2 -2 10 0 Q2 2 0 10 Q-2 2 -10 0 Q-2 -2 0 -10 Z'
@@ -41,27 +45,39 @@ const HEARTS: [number, number, number][] = [
   [80, 380, -15],
 ]
 
+const BEAT = 0.5
+// Steps for a stretch of time, one per beat.
+const beats = (seconds: number) => Math.max(1, Math.round(seconds / BEAT))
+
 const clouds = CLOUDS.map(
   (c, i) =>
     `<g transform="translate(${c.x} ${c.y}) scale(${c.scale})">` +
-    `<g class="drift" style="animation-duration:${c.speed}s;animation-delay:${c.delay}s">` +
+    `<g class="drift" style="animation-duration:${c.speed}s;animation-delay:${c.delay}s;animation-timing-function:steps(${beats(c.speed)})">` +
     `<path class="cloud cloud${i % 2}" d="${CLOUD}"/>` +
     `</g></g>`,
 ).join('')
 
-const sparkles = SPARKLES.map(
-  ([x, y, s, d]) =>
-    `<g transform="translate(${x} ${y}) scale(${s})">` +
-    `<path class="sparkle" style="animation-delay:${d}s" d="${SPARKLE}"/>` +
-    `</g>`,
+// Sparkles twinkle in three groups that take turns.
+const SPARKLE_GROUPS = 3
+const sparkles = Array.from({ length: SPARKLE_GROUPS }, (_, g) =>
+  `<g class="sparkles" style="animation-delay:${-Math.round((g * 5) / SPARKLE_GROUPS / BEAT) * BEAT}s">` +
+  SPARKLES.filter((_, i) => i % SPARKLE_GROUPS === g)
+    .map(([x, y, s]) => `<path class="sparkle" transform="translate(${x} ${y}) scale(${s})" d="${SPARKLE}"/>`)
+    .join('') +
+  `</g>`,
 ).join('')
 
-const hearts = HEARTS.map(
-  ([x, y, d]) =>
-    `<g transform="translate(${x} ${y})">` +
-    `<path class="heart" style="animation-delay:${d}s" d="${HEART}"/>` +
-    `</g>`,
-).join('')
+// Hearts float in two groups, half a float apart.
+const hearts = [0, 1]
+  .map(
+    g =>
+      `<g class="hearts" style="animation-delay:${-g * 9}s">` +
+      HEARTS.filter((_, i) => i % 2 === g)
+        .map(([x, y]) => `<path class="heart" transform="translate(${x} ${y})" d="${HEART}"/>`)
+        .join('') +
+      `</g>`,
+  )
+  .join('')
 
 const STYLE = `
 .sky0 { stop-color: #fde2ef; }
@@ -69,9 +85,11 @@ const STYLE = `
 .sky2 { stop-color: #dff3ee; }
 .cloud0 { fill: #ffffff; opacity: 0.85; }
 .cloud1 { fill: #fff4fa; opacity: 0.8; }
-.sparkle { fill: #f7b6d6; opacity: 0.7; animation: twinkle 4.5s ease-in-out infinite; }
-.heart { fill: #f49cc4; opacity: 0.55; animation: float 18s ease-in-out infinite; }
-.drift { animation-name: drift; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
+.sparkle { fill: #f7b6d6; }
+.sparkles { opacity: 0.7; animation: twinkle 5s steps(5) infinite; }
+.heart { fill: #f49cc4; }
+.hearts { opacity: 0.55; animation: float 18s steps(18) infinite; }
+.drift { animation-name: drift; animation-iteration-count: infinite; animation-direction: alternate; }
 @keyframes drift { from { transform: translateX(-120px); } to { transform: translateX(120px); } }
 @keyframes twinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.9; } }
 @keyframes float { 0%, 100% { transform: translateY(0px); opacity: 0.55; } 50% { transform: translateY(-40px); opacity: 0.25; } }
@@ -82,7 +100,8 @@ const STYLE = `
   .cloud0 { fill: #b9a6e0; opacity: 0.13; }
   .cloud1 { fill: #e7b3d3; opacity: 0.1; }
   .sparkle { fill: #fff2c9; }
-  .heart { fill: #e68ab8; opacity: 0.35; }
+  .heart { fill: #e68ab8; }
+  .hearts { opacity: 0.35; }
 }
 `
 

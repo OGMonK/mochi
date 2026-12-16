@@ -72,33 +72,35 @@ const PASTEL_FACE: Record<MoodKind, string> = {
     `<path class="sweat" d="M30 50 Q33 56 30 58 Q27 56 30 50 Z" fill="#9ad4ff"/>`,
 }
 
+// Soft moves, drawn in small steps on an 8-a-second beat rather than every
+// frame: they still read as a gentle bounce and cost far less to draw.
 const PASTEL_MOTION: Record<MoodKind, string> = {
-  idle: 'animation: bob 3.2s ease-in-out infinite;',
-  thinking: 'animation: tilt 2.8s ease-in-out infinite;',
-  tool: 'animation: bob 1.1s ease-in-out infinite;',
-  done: 'animation: hop 1.4s ease-in-out infinite;',
-  error: 'animation: wobble 2.4s ease-in-out infinite;',
-  sleepy: 'animation: bob 5s ease-in-out infinite;',
-  hungry: 'animation: tilt 3.6s ease-in-out infinite;',
-  sick: 'animation: wobble 4.5s ease-in-out infinite;',
+  idle: 'animation: bob 3.2s steps(13) infinite;',
+  thinking: 'animation: tilt 2.8s steps(11) infinite;',
+  tool: 'animation: bob 1.1s steps(4) infinite;',
+  done: 'animation: hop 1.4s steps(4) infinite;',
+  error: 'animation: wobble 2.4s steps(6) infinite;',
+  sleepy: 'animation: bob 5s steps(20) infinite;',
+  hungry: 'animation: tilt 3.6s steps(14) infinite;',
+  sick: 'animation: wobble 4.5s steps(12) infinite;',
 }
 
 const PASTEL_STYLE = (mood: MoodKind) => `
 .body { ${PASTEL_MOTION[mood]} transform-origin: 60px 100px; }
-.spark-top { animation: glow 2.4s ease-in-out infinite; transform-origin: 60px 16px; }
-.dot { opacity: 0.25; animation: think 2.4s ease-in-out infinite; }
-.d2 { animation-delay: 0.4s; }
-.d3 { animation-delay: 0.8s; }
-.spark { animation: glow 1.6s ease-in-out infinite; }
+.spark-top { animation: glow 2.4s steps(10) infinite; transform-origin: 60px 16px; }
+.dot { opacity: 0.25; animation: think 2.4s steps(10) infinite; }
+.d2 { animation-delay: 0.375s; }
+.d3 { animation-delay: 0.75s; }
+.spark { animation: glow 1.6s steps(6) infinite; }
 .s2 { animation-delay: 0.5s; }
 .s3 { animation-delay: 1s; }
-.sweat { animation: drip 1.8s ease-in infinite; }
-.swirl { animation: spin 3s linear infinite; transform-origin: 60px 16px; }
-.zz { opacity: 0; animation: snooze 3.6s ease-in-out infinite; }
-.z2 { animation-delay: 1.2s; }
-.z3 { animation-delay: 2.4s; }
-.drool { animation: drip 2.6s ease-in infinite; }
-.dream { animation: think 3s ease-in-out infinite; }
+.sweat { animation: drip 1.8s steps(14) infinite; }
+.swirl { animation: spin 3s steps(24) infinite; transform-origin: 60px 16px; }
+.zz { opacity: 0; animation: snooze 3.6s steps(14) infinite; }
+.z2 { animation-delay: 1.25s; }
+.z3 { animation-delay: 2.375s; }
+.drool { animation: drip 2.6s steps(21) infinite; }
+.dream { animation: think 3s steps(12) infinite; }
 @keyframes snooze { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
 @keyframes bob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
 @keyframes hop { 0%, 100% { transform: translateY(0px); } 30% { transform: translateY(-10px); } 60% { transform: translateY(0px); } }

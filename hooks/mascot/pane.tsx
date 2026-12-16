@@ -22,6 +22,7 @@ import {
   warningsFor,
 } from './stats'
 import type { Day } from './stats'
+import { still } from '../still'
 
 type Engine = Parameters<Hook<'session.start'>>[0]
 
@@ -170,8 +171,12 @@ const ROWS = (s: Stats): [string, number | undefined][] => [
 const row = (name: string, pct: number | undefined) =>
   `${name} ${bar(pct)} ${pct === undefined ? '  —' : `${String(pct).padStart(3)}%`}`
 
-export function mascot(on: On, show = true): void {
+// The motion option: 'off' draws Mochi still.
+let isStill = false
+
+export function mascot(on: On, show = true, stillMotion = false): void {
   showByDefault = show
+  isStill = stillMotion
   on('command.run', { command: 'maskot' }, async ($, e) => {
     const arg = e.args.trim().toLowerCase()
     const show = arg === 'on' ? true : arg === 'off' ? false : !(await isWanted($))
@@ -321,7 +326,7 @@ export function mascot(on: On, show = true): void {
 
     return (
       <Box flexDirection="column" alignItems="center">
-        <Svg source={ART[dress][kind]} alt={alt} width={size} height={size} isInteractive />
+        <Svg source={isStill ? still(ART[dress][kind]) : ART[dress][kind]} alt={alt} width={size} height={size} isInteractive />
         {!isSmall && <Text dimColor>{label}</Text>}
         {!isSmall && (
           <Box flexDirection="column">

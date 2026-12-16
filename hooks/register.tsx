@@ -2,6 +2,7 @@ import type { Hook, Register, ThemeSetArgs } from 'claude-code'
 
 import { dressFor, mascot, startMascot } from './mascot/pane'
 import { PASTEL } from './themes/pastel'
+import { still } from './still'
 import { RETRO } from './themes/retro'
 import type { ThemeDef } from './themes/types'
 
@@ -14,6 +15,8 @@ const DEFAULT_WORD = 'default'
 const STORE_KEY = 'theme'
 // The defaultTheme option, read in register.
 let defaultId: string = PASTEL.id
+// The motion option: 'off' draws the backdrop and Mochi still.
+let isStill = false
 
 const byId = (id: string): ThemeDef | undefined => THEMES.find(t => t.id === id)
 const byScene = (name: string): ThemeDef | undefined => THEMES.find(t => t.scene.name === name)
@@ -64,7 +67,8 @@ async function saved($: Engine): Promise<string> {
 export const register: Register = (on, options) => {
   const chosen = options.defaultTheme
   defaultId = typeof chosen === 'string' && (chosen === OFF || byId(chosen) !== undefined) ? chosen : PASTEL.id
-  mascot(on, options.showMascot !== false)
+  isStill = options.motion === 'off'
+  mascot(on, options.showMascot !== false, isStill)
 
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -145,6 +149,6 @@ export const register: Register = (on, options) => {
 
     const { Svg } = $.ui.resolve(e)
 
-    return <Svg source={theme.scene.svg} alt={theme.scene.alt} isInteractive />
+    return <Svg source={isStill ? still(theme.scene.svg) : theme.scene.svg} alt={theme.scene.alt} isInteractive />
   })
 }
