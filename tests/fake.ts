@@ -27,6 +27,10 @@ export function fakeEngine(
     store.set(e.key, e.value)
     return { value: undefined }
   })
+  on('store.delete', (_, e) => {
+    store.delete(e.key)
+    return { value: undefined }
+  })
   on('theme.set', (_, e) => {
     looks.push(e)
     return { value: { isDrawn: true, requestId: 'look' } }

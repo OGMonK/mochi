@@ -8,10 +8,12 @@ import type { ThemeDef } from './themes/types'
 type Engine = Parameters<Hook<'session.start'>>[0]
 
 const THEMES: readonly ThemeDef[] = [PASTEL, RETRO]
-const DEFAULT = PASTEL
 const OFF = 'off'
-// The person's last pick, kept across sessions.
+const DEFAULT_WORD = 'default'
+// The person's last /tema pick, kept across sessions; unset, the defaultTheme option stands.
 const STORE_KEY = 'theme'
+// The defaultTheme option, read in register.
+let defaultId: string = PASTEL.id
 
 const byId = (id: string): ThemeDef | undefined => THEMES.find(t => t.id === id)
 const byScene = (name: string): ThemeDef | undefined => THEMES.find(t => t.scene.name === name)
@@ -23,6 +25,7 @@ const usage = (current: string): string =>
     'Pilihan:',
     ...THEMES.map(t => `  /tema ${t.id}  →  ${t.label}`),
     `  /tema ${OFF}  →  kembali ke tampilan bawaan`,
+    `  /tema ${DEFAULT_WORD}  →  kembali ke default (${byId(defaultId)?.label ?? 'off'})`,
   ].join('\n')
 
 /** Sets a look, falling back step by step when an older build refuses style or sound. */
@@ -55,11 +58,13 @@ async function apply($: Engine, theme: ThemeDef): Promise<boolean> {
 async function saved($: Engine): Promise<string> {
   const value = await $.store.get(STORE_KEY)
 
-  return typeof value === 'string' && (value === OFF || byId(value) !== undefined) ? value : DEFAULT.id
+  return typeof value === 'string' && (value === OFF || byId(value) !== undefined) ? value : defaultId
 }
 
-export const register: Register = on => {
-  mascot(on)
+export const register: Register = (on, options) => {
+  const chosen = options.defaultTheme
+  defaultId = typeof chosen === 'string' && (chosen === OFF || byId(chosen) !== undefined) ? chosen : PASTEL.id
+  mascot(on, options.showMascot !== false)
 
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -89,6 +94,20 @@ export const register: Register = on => {
 
     if (arg === '') {
       return { text: usage(current), isTextDisplayOnly: true }
+    }
+
+    if (arg === DEFAULT_WORD) {
+      await $.store.delete(STORE_KEY)
+      const theme = byId(defaultId)
+      await dressFor($, defaultId)
+
+      if (theme === undefined) {
+        await $.theme.clear()
+        return { text: 'Kembali ke default: tampilan bawaan.', isTextDisplayOnly: true }
+      }
+
+      await apply($, theme)
+      return { text: `Kembali ke default: ${theme.label}`, isTextDisplayOnly: true }
     }
 
     if (arg === OFF) {

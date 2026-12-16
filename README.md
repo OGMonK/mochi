@@ -27,9 +27,10 @@ In the desktop app: click **+** next to the prompt box → **Plugins** → **Add
 | `/tema pastel` | ☁️ **Pastel Cloud**: pink and lavender, drifting clouds, round bubbles, soft chimes |
 | `/tema retro` | 👾 **Pixel Retro**: pixel-art night, striped sun, grid floor, CRT scanlines, chiptune cues |
 | `/tema off` | Back to the app's own look |
+| `/tema default` | Forget your pick and go back to the default theme |
 | `/tema` | Show the current theme and the choices |
 
-Your pick is remembered across sessions. Themes draw in the desktop and mobile apps; the terminal keeps its own look. Turn the theme's sound on with the speaker in the session's title bar.
+Your pick is remembered across sessions; until you pick one, the `defaultTheme` option stands. Themes draw in the desktop and mobile apps; the terminal keeps its own look. Turn the theme's sound on with the speaker in the session's title bar.
 
 ## Mochi
 
@@ -60,6 +61,21 @@ Mochi never dies and never scolds. Usage-limit toasts appear once at 80% and onc
 | `/maskot` | Show or hide Mochi (`/maskot on`, `/maskot off`) |
 
 Usage limits are only reported on a Claude subscription, after Claude's first reply in a session. Everything Mochi counts stays on your machine. The counts are a rough picture of activity in Claude, not a measure of your work.
+
+## Options
+
+| Option | Values | Default | What it does |
+|---|---|---|---|
+| `defaultTheme` | `pastel`, `retro`, `off` | `pastel` | The look every session starts with until `/tema` picks another |
+| `showMascot` | `true`, `false` | `true` | Whether Mochi opens by itself; `/maskot` still shows or hides it |
+
+Set them when installing:
+
+```bash
+claude plugin install cute-themes@mochi --config defaultTheme=retro --config showMascot=false
+```
+
+or later in `/config`.
 
 ## Developing
 

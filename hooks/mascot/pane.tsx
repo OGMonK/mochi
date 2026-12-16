@@ -115,8 +115,12 @@ async function setMood($: Engine, kind: MoodKind, tool?: string): Promise<number
   return seq
 }
 
+// The showMascot option: whether Mochi opens until /maskot says otherwise.
+let showByDefault = true
+
 async function isWanted($: Engine): Promise<boolean> {
-  return (await $.store.get(KEY.shown)) !== 'off'
+  const held = await $.store.get(KEY.shown)
+  return held === 'on' ? true : held === 'off' ? false : showByDefault
 }
 
 /** Tells Mochi which theme to dress for. */
@@ -166,7 +170,8 @@ const ROWS = (s: Stats): [string, number | undefined][] => [
 const row = (name: string, pct: number | undefined) =>
   `${name} ${bar(pct)} ${pct === undefined ? '  —' : `${String(pct).padStart(3)}%`}`
 
-export function mascot(on: On): void {
+export function mascot(on: On, show = true): void {
+  showByDefault = show
   on('command.run', { command: 'maskot' }, async ($, e) => {
     const arg = e.args.trim().toLowerCase()
     const show = arg === 'on' ? true : arg === 'off' ? false : !(await isWanted($))
